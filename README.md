@@ -1,4 +1,4 @@
-# Road2Skill
+# Road2Skill - Interactive Skill Roadmap Generator
 
 **Road2Skill** is an AI-powered roadmap generator that helps users learn any topic from beginner to advanced levels. It also provides career paths and recommended certifications based on the topic.
 
