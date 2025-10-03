@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Roadmap - Road2Skill</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+</head>
+<body>
+    <main>
+        <h1>Road2Skill Roadmap Generator</h1>
+
+        <div class="input-container">
+            <input id="topicInput" placeholder="Enter a topic..." />
+            <button onclick="getRoadmap()">Generate Roadmap</button>
+            <button id="downloadBtn" style="margin-top: 10px; display: none;">📥 Download PDF</button>
+
+        </div>
+
+        <div id="output" class="roadmap-section"></div>
+        <div class="back-button-container">
+    <button onclick="window.location.href='/'" class="back-button">⬅️ Back to Home</button>
+</div>
+
+    <!-- Add after #output div -->
+<button id="careerBtn" style="display:none;" onclick="getCareerPaths()">View Career Paths & Certifications</button>
+<div id="careerOutput" class="career-section"></div>
+
+
+    </main>
+
+   <script>
+    async function getRoadmap() {
+        const topic = document.getElementById("topicInput").value;
+        const outputDiv = document.getElementById("output");
+        outputDiv.innerHTML = `<h2>Loading roadmap for "${topic}"...</h2>`;
+
+        const res = await fetch("/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ topic })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+            outputDiv.innerHTML = `<h3 style="color:red;">❌ ${data.error}</h3>`;
+            return;
+        }
+
+        outputDiv.innerHTML = `<h2>Roadmap for "${topic}"</h2>`;
+
+        data.forEach((section) => {
+            const levelBox = document.createElement("div");
+            levelBox.className = "level-box";
+            levelBox.textContent = section.level;
+            outputDiv.appendChild(levelBox);
+
+            const stepsDiv = document.createElement("div");
+            stepsDiv.className = "step-container";
+            stepsDiv.style.display = "none";
+
+            section.steps.forEach((stepObj, index) => {
+                const stepCard = document.createElement("div");
+                stepCard.className = "step-card";
+
+                const cleaned = stepObj.description.replace(/^\d+\.\s*/, "");
+                stepCard.innerHTML = `<strong>Step ${index + 1}:</strong> ${cleaned}`;
+
+                if (stepObj.resources && stepObj.resources.length > 0) {
+                    const resourceList = document.createElement("ul");
+                    resourceList.className = "resource-list";
+
+                    stepObj.resources.forEach((resource) => {
+                        const item = document.createElement("li");
+                        item.innerHTML = `<a href="${resource.url}" target="_blank">${resource.title}</a>`;
+                        resourceList.appendChild(item);
+                    });
+
+                    stepCard.appendChild(resourceList);
+                }
+
+                stepsDiv.appendChild(stepCard);
+            });
+
+            outputDiv.appendChild(stepsDiv);
+
+            levelBox.addEventListener("click", () => {
+                stepsDiv.style.display = stepsDiv.style.display === "none" ? "block" : "none";
+            });
+        });
+
+        // -------- Career Guidance Section --------
+        const careerSection = document.createElement("div");
+        careerSection.className = "career-section";
+        outputDiv.appendChild(careerSection);
+
+        const careerRes = await fetch("/career", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ topic })
+        });
+
+        const careerData = await careerRes.json();
+
+        if (careerData.suggestions) {
+            const careerBox = document.createElement("div");
+            careerBox.className = "career-box";
+            careerBox.textContent = "Career Paths & Certifications";
+            careerSection.appendChild(careerBox);
+
+            const careerList = document.createElement("ul");
+            careerList.className = "career-list";
+            careerList.style.display = "none";
+
+            careerData.suggestions.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                careerList.appendChild(li);
+            });
+
+            careerSection.appendChild(careerList);
+
+            careerBox.addEventListener("click", () => {
+                careerList.style.display = careerList.style.display === "none" ? "block" : "none";
+            });
+        } else {
+            careerSection.innerHTML = `<p style="color:red;">⚠️ Career suggestions unavailable.</p>`;
+        }
+    }
+
+    /* PDF */
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+    });
+
+    const topic = document.getElementById("topicInput").value;
+    const outputContent = document.getElementById("output").innerText;
+
+    const marginLeft = 15;
+    const marginTop = 20;
+    const lineHeight = 8;
+    const maxLineWidth = 180;
+
+    const lines = doc.splitTextToSize(outputContent, maxLineWidth);
+
+    let y = marginTop;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text(`Roadmap for "${topic}"`, marginLeft, y);
+    y += 10;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+
+    lines.forEach(line => {
+        if (y + lineHeight > 280) {
+            doc.addPage();
+            y = marginTop;
+        }
+        doc.text(line, marginLeft, y);
+        y += lineHeight;
+    });
+
+    doc.save(`Roadmap_${topic}.pdf`);
+});
+    document.getElementById("downloadBtn").style.display = "inline-block";
+
+</script>
+
+
+</body>
+</html>

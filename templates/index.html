@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Road2Skill</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <div class="hero-background">
+        <main class="home-container centered-content">
+            <h1>Welcome to <span class="highlight">Road2Skill</span></h1>
+            <!-- <p>This platform helps you upskill in any field — whether you're a <strong>Beginner</strong>, <strong>Intermediate</strong>, or <strong>Advanced</strong> learner.</p> -->
+            <p>
+            This platform helps you upskill in any field — whether you're a 
+            <span class="beginner">Beginner</span>, 
+            <span class="intermediate">Intermediate</span>, or 
+            <span class="advanced">Advanced</span> learner.
+            </p>
+
+            <button onclick="location.href='/roadmap'">🚀 Ready to Upskill</button>
+        </main>
+    </div>
+</body>
+</html>
